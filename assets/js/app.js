@@ -300,6 +300,24 @@
   line.textContent = TEXT_IDLE;
 })();
 
+/* ---------- scroll cue under the greeting ---------- */
+(function () {
+  'use strict';
+  var cue = document.getElementById('scrollCue');
+  if (!cue) return;
+  var hidden = false;
+  function check() {
+    if (hidden) return;
+    if (window.pageYOffset > 40) {
+      hidden = true;
+      cue.classList.add('gone');
+      window.removeEventListener('scroll', check);
+    }
+  }
+  window.addEventListener('scroll', check, { passive: true });
+  check();
+})();
+
 /* ---------- cake, days counter, voice note ---------- */
 (function () {
   'use strict';
