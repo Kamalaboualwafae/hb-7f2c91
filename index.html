@@ -10,7 +10,7 @@
 <link rel="preload" href="fonts/naskh-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/naskh-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/sans-regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=5">
+<link rel="stylesheet" href="assets/css/style.css?v=6">
 </head>
 <body class="locked">
 <svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
@@ -227,6 +227,7 @@
       <p class="mark-hint" id="markHint">حطي البصمة</p>
       <button class="pad" id="pad" type="button" aria-labelledby="markHint">
         <span class="pad-glow" aria-hidden="true"></span>
+        <span class="pad-blot" aria-hidden="true"></span>
         <span class="pad-print" aria-hidden="true">
           <span class="pad-layer pad-ghost"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#fingerprint"/></svg></span>
           <span class="pad-layer pad-ink"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#fingerprint"/></svg></span>
@@ -257,7 +258,7 @@
   <svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="currentColor"/><path d="M15.4 9.6l4.4 4.4m0-4.4l-4.4 4.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
 </button>
 
-<audio id="song" src="song.m4a" preload="auto" loop playsinline></audio>
-<script src="assets/js/app.js?v=5" defer></script>
+<audio id="song" src="song.m4a?v=6" preload="metadata" loop playsinline></audio>
+<script src="assets/js/app.js?v=6" defer></script>
 </body>
 </html>
