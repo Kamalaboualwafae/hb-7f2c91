@@ -300,6 +300,43 @@
   line.textContent = TEXT_IDLE;
 })();
 
+/* ---------- wishes photos: tap to lift one ---------- */
+(function () {
+  'use strict';
+  var pile = document.querySelector('.pile');
+  if (!pile) return;
+  var figs = Array.prototype.slice.call(pile.querySelectorAll('figure'));
+  var current = null;
+
+  function setLift(f) {
+    var next = (current === f) ? null : f;
+    if (current) {
+      current.classList.remove('lifted');
+      current.setAttribute('aria-pressed', 'false');
+    }
+    current = next;
+    if (current) {
+      current.classList.add('lifted');
+      current.setAttribute('aria-pressed', 'true');
+    }
+  }
+
+  for (var i = 0; i < figs.length; i++) {
+    (function (f) {
+      f.setAttribute('tabindex', '0');
+      f.setAttribute('role', 'button');
+      f.setAttribute('aria-pressed', 'false');
+      f.addEventListener('click', function () { setLift(f); });
+      f.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          setLift(f);
+        }
+      });
+    })(figs[i]);
+  }
+})();
+
 /* ---------- scroll cue under the greeting ---------- */
 (function () {
   'use strict';
