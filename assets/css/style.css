@@ -191,6 +191,19 @@ img{max-width:100%}
   .chapter-orn{width:150px;height:150px}
 }
 
+/* ---------- closing card ---------- */
+#wall{padding-bottom:9vh}
+.closing{padding-top:0;padding-bottom:15vh}
+.closing .chapter-card{padding-bottom:32px}
+.closing .chapter-card p{font-family:var(--display);font-weight:400;text-align:center;
+  font-size:clamp(1.1rem,4.9vw,1.24rem);line-height:2.15}
+.closing-advice{margin:24px 0 0;padding-top:22px;border-top:1px solid rgba(214,140,162,.34);
+  font-family:var(--display);font-weight:400;color:var(--ink);text-align:center;
+  font-size:clamp(1.08rem,4.8vw,1.2rem);line-height:2.1}
+@media (min-width:820px){
+  .closing .chapter-card{padding-bottom:40px}
+}
+
 /* ---------- romantic touches ---------- */
 .seal.beat{animation:beat 1.15s cubic-bezier(.3,.8,.3,1) 1}
 @keyframes beat{0%{transform:scale(1)}22%{transform:scale(1.14)}40%{transform:scale(.99)}58%{transform:scale(1.08)}100%{transform:scale(1)}}
