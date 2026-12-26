@@ -354,7 +354,7 @@
 
   function openGifts() {
     if (gifts) gifts.hidden = false;
-    if (giftsSep) giftsSep.hidden = !(days && !days.hidden && voice && !voice.hidden);
+    if (giftsSep) giftsSep.hidden = !(days && !days.hidden);
   }
 
   if (days && daysNum) {
@@ -386,8 +386,8 @@
         wave.appendChild(bar);
       }
     }
-    note.addEventListener('loadedmetadata', function () { voice.hidden = false; openGifts(); });
-    note.addEventListener('error', function () { voice.hidden = true; openGifts(); });
+    note.addEventListener('loadedmetadata', function () { vbtn.disabled = false; });
+    note.addEventListener('error', function () { vbtn.disabled = true; });
 
     var song = document.getElementById('song');
     var resumeSong = false;
