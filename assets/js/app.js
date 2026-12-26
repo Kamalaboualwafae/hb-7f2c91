@@ -69,6 +69,7 @@
     mute.hidden = false;
     setTimeout(function () { gate.style.display = 'none'; }, 900);
     measure();
+    lastY = -1;
     frame();
   }
 
@@ -79,16 +80,20 @@
 
   /* ---------- scroll-linked photo motion ---------- */
   var shots = Array.prototype.slice.call(document.querySelectorAll('.shot'));
-  var tops = [], heights = [], vh = window.innerHeight;
+  var centers = [], widths = [], heights = [], vh, vw;
   var raf = 0, lastY = -1;
 
   function measure() {
     vh = window.innerHeight;
+    vw = document.documentElement.clientWidth;
     for (var i = 0; i < shots.length; i++) {
       var el = shots[i];
-      var r = el.getBoundingClientRect();
-      tops[i] = r.top + window.pageYOffset;
-      heights[i] = r.height;
+      var top = 0;
+      // Layout offsets ignore the rotation already applied to the photo.
+      for (var node = el; node; node = node.offsetParent) top += node.offsetTop;
+      widths[i] = el.offsetWidth;
+      heights[i] = el.offsetHeight;
+      centers[i] = top + heights[i] / 2;
     }
   }
 
@@ -100,12 +105,15 @@
     if (reduce) return;
     var mid = y + vh / 2;
     for (var i = 0; i < shots.length; i++) {
-      var p = (tops[i] + heights[i] / 2 - mid) / (vh + heights[i]);
-      if (p > 0.5) p = 0.5;
-      if (p < -0.5) p = -0.5;
-      var ty = p * 46;
-      var sc = 1 + (0.5 - Math.abs(p)) * 0.055;
-      shots[i].style.transform = 'translate3d(0,' + ty.toFixed(2) + 'px,0) scale(' + sc.toFixed(4) + ')';
+      var distance = centers[i] - mid;
+      // Start noticeably tilted; reach level at center and stay there past it.
+      var p = Math.min(1, Math.max(0, distance / (vh / 2 + heights[i] * 0.32)));
+      var angle = (i % 2 ? 8 : -8) * p * p * (3 - 2 * p);
+      var radians = Math.abs(angle) * Math.PI / 180;
+      // Fit the tilted rectangle on narrow screens, even for tall portraits.
+      var rotatedWidth = widths[i] * Math.cos(radians) + heights[i] * Math.sin(radians);
+      var scale = Math.min(1, (vw - 16) / rotatedWidth);
+      shots[i].style.transform = 'rotate(' + angle.toFixed(3) + 'deg) scale(' + scale.toFixed(4) + ')';
     }
   }
 
