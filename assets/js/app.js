@@ -137,3 +137,110 @@
   measure();
   frame();
 })();
+
+/* ---------- wishes pile drift + fingerprint wall ---------- */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var figs = Array.prototype.slice.call(document.querySelectorAll('.pile figure'));
+  if (figs.length && !reduce) {
+    var speeds = [], raf = 0;
+    for (var i = 0; i < figs.length; i++) speeds.push(((i % 3) - 1) * 0.07);
+    var drift = function () {
+      raf = 0;
+      var pile = document.querySelector('.pile');
+      if (!pile) return;
+      var vh = window.innerHeight || 1;
+      var r = pile.getBoundingClientRect();
+      var prog = (vh / 2 - (r.top + r.height / 2)) / (vh / 2 + r.height / 2);
+      if (prog > 1) prog = 1;
+      if (prog < -1) prog = -1;
+      for (var k = 0; k < figs.length; k++) {
+        figs[k].style.setProperty('--dy', (prog * speeds[k] * 90).toFixed(2) + 'px');
+      }
+    };
+    var onScroll = function () { if (!raf) raf = requestAnimationFrame(drift); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    window.addEventListener('load', drift);
+    drift();
+  }
+
+  var pad = document.getElementById('pad');
+  var line = document.getElementById('markLine');
+  if (!pad || !line) return;
+  var wall = pad.closest ? pad.closest('.mark') : null;
+  var HOLD = 950;
+  var TEXT_IDLE = 'كمال كان هنا';
+  var TEXT_MARKED = 'كمال وملاك كانو هنا';
+  var marked = false, holding = false, raf = 0, startedAt = 0, sx = 0, sy = 0;
+
+  function setP(p) { pad.style.setProperty('--p', p.toFixed(3)); }
+  function ripple() {
+    pad.classList.add('land');
+    setTimeout(function () { pad.classList.remove('land'); }, 1400);
+  }
+  function frame() {
+    raf = 0;
+    var p = (performance.now() - startedAt) / HOLD;
+    if (p >= 1) { setP(1); land(); return; }
+    setP(p);
+    raf = requestAnimationFrame(frame);
+  }
+  function land() {
+    holding = false;
+    pad.classList.remove('holding');
+    marked = true;
+    ripple();
+    if (wall) wall.classList.add('done');
+    if (navigator.vibrate) { try { navigator.vibrate(20); } catch (e) {} }
+    line.classList.add('swap');
+    setTimeout(function () {
+      line.textContent = TEXT_MARKED;
+      line.classList.remove('swap');
+    }, 280);
+  }
+  function release() {
+    if (!holding) return;
+    holding = false;
+    pad.classList.remove('holding');
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (marked) return;
+    var from = parseFloat(pad.style.getPropertyValue('--p')) || 0;
+    if (!from) return;
+    var t0 = performance.now();
+    (function back() {
+      var k = (performance.now() - t0) / 340;
+      if (k >= 1) { setP(0); return; }
+      setP(from * (1 - k) * (1 - k));
+      requestAnimationFrame(back);
+    })();
+  }
+  function down(e) {
+    if (e.pointerType === 'mouse' && e.button > 0) return;
+    if (marked) { ripple(); return; }
+    holding = true;
+    pad.classList.add('holding');
+    startedAt = performance.now();
+    sx = e.clientX; sy = e.clientY;
+    try { pad.setPointerCapture(e.pointerId); } catch (err) {}
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+  pad.addEventListener('pointerdown', down);
+  pad.addEventListener('pointermove', function (e) {
+    if (!holding) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    if (dx * dx + dy * dy > 196) release();
+  });
+  pad.addEventListener('pointerup', release);
+  pad.addEventListener('pointercancel', release);
+  pad.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  pad.addEventListener('keydown', function (e) {
+    if (e.key === ' ' || e.key === 'Enter' || e.key === 'Spacebar') {
+      e.preventDefault();
+      if (!marked) { setP(1); land(); }
+    }
+  });
+  line.textContent = TEXT_IDLE;
+})();
