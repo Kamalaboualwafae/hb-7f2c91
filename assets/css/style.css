@@ -238,7 +238,13 @@ img{max-width:100%}
 .pile figure{position:absolute;margin:0;padding:5px;border-radius:9px;background:#fff;
   box-shadow:0 12px 26px -10px rgba(120,40,66,.5),0 3px 8px rgba(120,40,66,.16);
   transform:translate3d(0,var(--dy,0px),0) rotate(var(--r,0deg));transform-origin:50% 50%;
-  will-change:transform;backface-visibility:hidden}
+  will-change:transform;backface-visibility:hidden;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .42s cubic-bezier(.2,.7,.3,1),box-shadow .42s ease}
+.pile figure.lifted{z-index:40!important;
+  transform:translate3d(0,var(--dy,0px),0) rotate(0deg) scale(1.16);
+  box-shadow:0 30px 54px -18px rgba(120,40,66,.62),0 8px 20px rgba(120,40,66,.2)}
+.pile figure:focus-visible{outline:2px solid rgba(168,60,92,.5);outline-offset:3px}
 .pile img{display:block;width:100%;height:auto;border-radius:5px}
 @media (min-width:820px){
   .wish-card{padding:28px 18px 18px}
@@ -309,6 +315,7 @@ img{max-width:100%}
   .pad.land::before,.pad.land::after{animation:none}
   .pad-ink{filter:none}
   .pile figure{transform:rotate(var(--r,0deg))}
+  .pile figure.lifted{transform:rotate(0deg) scale(1.16)}
 }
 
 /* ---------- cake ---------- */
