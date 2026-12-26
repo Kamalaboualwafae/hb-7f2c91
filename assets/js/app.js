@@ -169,78 +169,125 @@
 
   var pad = document.getElementById('pad');
   var line = document.getElementById('markLine');
+  var hint = document.getElementById('markHint');
   if (!pad || !line) return;
   var wall = pad.closest ? pad.closest('.mark') : null;
-  var HOLD = 950;
   var TEXT_IDLE = 'كمال كان هنا';
   var TEXT_MARKED = 'كمال وملاك كانو هنا';
-  var marked = false, holding = false, raf = 0, startedAt = 0, sx = 0, sy = 0;
+  var HINT_MARKED = 'البصمة محفوظة';
+  var marked = false, active = false, moved = false, raf = 0, p = 0, sx = 0, sy = 0;
 
-  function setP(p) { pad.style.setProperty('--p', p.toFixed(3)); }
-  function ripple() {
-    pad.classList.add('land');
-    setTimeout(function () { pad.classList.remove('land'); }, 1400);
-  }
-  function frame() {
-    raf = 0;
-    var p = (performance.now() - startedAt) / HOLD;
-    if (p >= 1) { setP(1); land(); return; }
-    setP(p);
-    raf = requestAnimationFrame(frame);
-  }
-  function land() {
-    holding = false;
-    pad.classList.remove('holding');
-    marked = true;
-    ripple();
-    if (wall) wall.classList.add('done');
-    if (navigator.vibrate) { try { navigator.vibrate(20); } catch (e) {} }
-    line.classList.add('swap');
-    setTimeout(function () {
-      line.textContent = TEXT_MARKED;
-      line.classList.remove('swap');
-    }, 280);
-  }
-  function release() {
-    if (!holding) return;
-    holding = false;
-    pad.classList.remove('holding');
+  function setP(v) { p = v; pad.style.setProperty('--p', v.toFixed(3)); }
+
+  function glide(to, ms) {
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
-    if (marked) return;
-    var from = parseFloat(pad.style.getPropertyValue('--p')) || 0;
-    if (!from) return;
-    var t0 = performance.now();
-    (function back() {
-      var k = (performance.now() - t0) / 340;
-      if (k >= 1) { setP(0); return; }
-      setP(from * (1 - k) * (1 - k));
-      requestAnimationFrame(back);
+    var from = p, t0 = performance.now();
+    if (reduce || !ms) { setP(to); return; }
+    (function step() {
+      var k = (performance.now() - t0) / ms;
+      if (k >= 1) { raf = 0; setP(to); return; }
+      var e = 1 - (1 - k) * (1 - k);
+      setP(from + (to - from) * e);
+      raf = requestAnimationFrame(step);
     })();
   }
-  function down(e) {
+
+  function origin(e) {
+    var r = pad.getBoundingClientRect();
+    var x = r.width ? ((e.clientX - r.left) / r.width) * 100 : 50;
+    var y = r.height ? ((e.clientY - r.top) / r.height) * 100 : 50;
+    if (!isFinite(x) || !isFinite(y)) { x = 50; y = 50; }
+    x = Math.max(10, Math.min(90, x));
+    y = Math.max(10, Math.min(90, y));
+    pad.style.setProperty('--mx', x.toFixed(1) + '%');
+    pad.style.setProperty('--my', y.toFixed(1) + '%');
+  }
+
+  function ripple() {
+    pad.classList.remove('land');
+    void pad.offsetWidth;
+    pad.classList.add('land');
+    setTimeout(function () { pad.classList.remove('land'); }, 1300);
+  }
+
+  function land() {
+    if (marked) return;
+    marked = true;
+    active = false;
+    pad.classList.remove('holding');
+    glide(1, 300);
+    ripple();
+    if (wall) wall.classList.add('done');
+    if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} }
+    line.classList.add('swap');
+    if (hint) hint.classList.add('swap');
+    setTimeout(function () {
+      line.textContent = TEXT_MARKED;
+      if (hint) hint.textContent = HINT_MARKED;
+      line.classList.remove('swap');
+      if (hint) hint.classList.remove('swap');
+    }, 240);
+  }
+
+  function abort() {
+    active = false;
+    pad.classList.remove('holding');
+    glide(0, 260);
+  }
+
+  function press(e) {
     if (e.pointerType === 'mouse' && e.button > 0) return;
     if (marked) { ripple(); return; }
-    holding = true;
-    pad.classList.add('holding');
-    startedAt = performance.now();
+    active = true;
+    moved = false;
     sx = e.clientX; sy = e.clientY;
+    origin(e);
+    pad.classList.add('holding');
+    glide(0.62, 240);
     try { pad.setPointerCapture(e.pointerId); } catch (err) {}
-    if (!raf) raf = requestAnimationFrame(frame);
   }
-  pad.addEventListener('pointerdown', down);
-  pad.addEventListener('pointermove', function (e) {
-    if (!holding) return;
+
+  function lift() {
+    if (!active) return;
+    if (marked) { active = false; pad.classList.remove('holding'); return; }
+    if (moved) { abort(); return; }
+    land();
+  }
+
+  function move(e) {
+    if (!active) return;
     var dx = e.clientX - sx, dy = e.clientY - sy;
-    if (dx * dx + dy * dy > 196) release();
-  });
-  pad.addEventListener('pointerup', release);
-  pad.addEventListener('pointercancel', release);
+    if (dx * dx + dy * dy > 144) { moved = true; abort(); }
+  }
+
+  if (window.PointerEvent) {
+    pad.addEventListener('pointerdown', press);
+    pad.addEventListener('pointermove', move);
+    pad.addEventListener('pointerup', lift);
+    pad.addEventListener('pointercancel', function () {
+      if (!active) return;
+      if (moved) abort(); else land();
+    });
+  } else {
+    pad.addEventListener('touchstart', function (e) {
+      var t = e.changedTouches && e.changedTouches[0];
+      if (t) press({ clientX: t.clientX, clientY: t.clientY, pointerType: 'touch', button: 0, pointerId: 1 });
+    }, { passive: true });
+    pad.addEventListener('touchmove', function (e) {
+      var t = e.changedTouches && e.changedTouches[0];
+      if (t) move({ clientX: t.clientX, clientY: t.clientY });
+    }, { passive: true });
+    pad.addEventListener('touchend', lift);
+    pad.addEventListener('touchcancel', function () { if (active) abort(); });
+  }
   pad.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-  pad.addEventListener('keydown', function (e) {
-    if (e.key === ' ' || e.key === 'Enter' || e.key === 'Spacebar') {
-      e.preventDefault();
-      if (!marked) { setP(1); land(); }
+  pad.addEventListener('click', function (e) {
+    if (marked) return;
+    if (!e.clientX && !e.clientY) {
+      pad.style.setProperty('--mx', '50%');
+      pad.style.setProperty('--my', '50%');
     }
+    land();
   });
   line.textContent = TEXT_IDLE;
 })();
