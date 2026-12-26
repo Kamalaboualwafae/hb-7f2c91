@@ -175,7 +175,7 @@
   var TEXT_IDLE = 'كمال كان هنا';
   var TEXT_MARKED = 'كمال وملاك كانو هنا';
   var HINT_MARKED = 'البصمة محفوظة';
-  var marked = false, active = false, moved = false, raf = 0, p = 0, sx = 0, sy = 0;
+  var marked = false, active = false, moved = false, raf = 0, p = 0, sx = 0, sy = 0, holdTimer = 0;
 
   function setP(v) { p = v; pad.style.setProperty('--p', v.toFixed(3)); }
 
@@ -214,6 +214,7 @@
     if (marked) return;
     marked = true;
     active = false;
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }
     pad.classList.remove('holding');
     glide(1, 300);
     ripple();
@@ -231,6 +232,7 @@
 
   function abort() {
     active = false;
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }
     pad.classList.remove('holding');
     glide(0, 260);
   }
@@ -244,10 +246,16 @@
     origin(e);
     pad.classList.add('holding');
     glide(0.62, 240);
+    if (holdTimer) clearTimeout(holdTimer);
+    holdTimer = setTimeout(function () {
+      holdTimer = 0;
+      if (active && !moved) land();
+    }, 650);
     try { pad.setPointerCapture(e.pointerId); } catch (err) {}
   }
 
   function lift() {
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }
     if (!active) return;
     if (marked) { active = false; pad.classList.remove('holding'); return; }
     if (moved) { abort(); return; }
