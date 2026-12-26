@@ -399,6 +399,8 @@ img{max-width:100%}
   box-shadow:0 14px 28px -18px rgba(140,52,80,.65),inset 0 1px 0 #fff;
   -webkit-tap-highlight-color:transparent;transition:transform .22s ease,box-shadow .22s ease}
 .voice-btn:active{transform:scale(.97)}
+.voice-btn[disabled]{opacity:.5;cursor:default;box-shadow:none;transform:none}
+.voice-btn[disabled]:active{transform:none}
 .voice-ic{display:inline-flex;width:22px;height:22px}
 .voice-ic svg{width:22px;height:22px;display:block}
 .voice-ic .ic-pause{display:none}
