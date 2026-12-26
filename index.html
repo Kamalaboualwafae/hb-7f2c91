@@ -10,7 +10,7 @@
 <link rel="preload" href="fonts/naskh-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/naskh-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/sans-regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=11">
+<link rel="stylesheet" href="assets/css/style.css?v=13">
 </head>
 <body class="locked">
 <svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
@@ -212,6 +212,53 @@
     </div>
   </section>
 
+  <section class="chapter cake" id="cake">
+    <div class="chapter-top" aria-hidden="true"><i></i><svg viewBox="0 0 100 100"><use href="#rose"/></svg><i></i></div>
+    <div class="chapter-card cake-card">
+      <div class="cake-stage">
+        <button class="cake-btn" id="cakeBtn" type="button" aria-label="الشمعة">
+          <span class="candle" aria-hidden="true">
+            <span class="flame"><span class="flame-in"></span></span>
+            <span class="smoke"><i></i><i></i><i></i></span>
+            <span class="wick"></span>
+            <span class="candle-body"></span>
+          </span>
+          <span class="cake-art" aria-hidden="true">
+            <span class="cake-icing"></span>
+            <span class="cake-body"></span>
+            <span class="cake-plate"></span>
+          </span>
+        </button>
+        <div class="confetti" id="confetti" aria-hidden="true"></div>
+      </div>
+      <p class="cake-wish" id="cakeWish">عيد ميلاد سعيد ملاك</p>
+    </div>
+  </section>
+
+  <section class="chapter gifts" id="gifts" hidden>
+    <div class="chapter-top" aria-hidden="true"><i></i><svg viewBox="0 0 100 100"><use href="#rose"/></svg><i></i></div>
+    <h2 class="chapter-title" id="giftsTitle" hidden>نهار اللي تلاقينا فيه وعدد الأيام اللي عشناها مع بعضياتنا</h2>
+    <div class="chapter-card gifts-card">
+      <div class="days" id="days" data-start="" hidden>
+        <p class="days-date" id="daysDate"></p>
+        <p class="days-num"><span id="daysNum">0</span></p>
+        <p class="days-unit">نهار</p>
+      </div>
+      <div class="gifts-sep" id="giftsSep" aria-hidden="true" hidden></div>
+      <div class="voice" id="voice" hidden>
+        <button class="voice-btn" id="voiceBtn" type="button" aria-pressed="false">
+          <span class="voice-ic" aria-hidden="true">
+            <svg class="ic-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>
+            <svg class="ic-pause" viewBox="0 0 24 24"><path d="M8 5h3v14H8zm5 0h3v14h-3z" fill="currentColor"/></svg>
+          </span>
+          <span class="voice-label">سمعي صوتي</span>
+        </button>
+        <div class="voice-wave" id="voiceWave" aria-hidden="true"></div>
+        <audio id="note" preload="metadata" playsinline></audio>
+      </div>
+    </div>
+  </section>
+
   <footer class="finish" aria-hidden="true">
     <div class="finish-glow"></div>
     <div class="finish-art">
@@ -270,6 +317,6 @@
 </button>
 
 <audio id="song" src="song.m4a?v=6" preload="metadata" loop playsinline></audio>
-<script src="assets/js/app.js?v=12" defer></script>
+<script src="assets/js/app.js?v=13" defer></script>
 </body>
 </html>
