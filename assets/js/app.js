@@ -174,7 +174,7 @@
   var wall = pad.closest ? pad.closest('.mark') : null;
   var TEXT_IDLE = 'كمال كان هنا';
   var TEXT_MARKED = 'كمال وملاك كانو هنا';
-  var HINT_MARKED = 'البصمة محفوظة';
+  var HINT_MARKED = 'حطي الإصبع ديالك';
   var marked = false, active = false, moved = false, raf = 0, p = 0, sx = 0, sy = 0, holdTimer = 0;
 
   function setP(v) { p = v; pad.style.setProperty('--p', v.toFixed(3)); }
