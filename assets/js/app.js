@@ -299,3 +299,126 @@
   });
   line.textContent = TEXT_IDLE;
 })();
+
+/* ---------- cake, days counter, voice note ---------- */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* cake: one tap blows the candle out */
+  var cake = document.getElementById('cake');
+  var cakeBtn = document.getElementById('cakeBtn');
+  var confetti = document.getElementById('confetti');
+  var blown = false;
+
+  function burst() {
+    if (!confetti || reduce) return;
+    var colors = ['#e18ba4', '#c95f7e', '#f0bfcd', '#f7d9a8', '#d9b8e8', '#f6b0c4'];
+    for (var i = 0; i < 30; i++) {
+      var s = document.createElement('i');
+      var a = (i * 360 / 30 + (Math.random() * 26 - 13)) * Math.PI / 180;
+      var r = 46 + Math.random() * 58;
+      s.style.setProperty('--dx', (Math.cos(a) * r).toFixed(0) + 'px');
+      s.style.setProperty('--dy', (Math.sin(a) * r - 54).toFixed(0) + 'px');
+      s.style.setProperty('--rot', (Math.random() * 700 - 350).toFixed(0) + 'deg');
+      s.style.setProperty('--d', (1.05 + Math.random() * 0.85).toFixed(2) + 's');
+      s.style.setProperty('--dl', (Math.random() * 0.16).toFixed(2) + 's');
+      s.style.width = (5 + Math.round(Math.random() * 4)) + 'px';
+      s.style.height = (7 + Math.round(Math.random() * 5)) + 'px';
+      s.style.background = colors[i % colors.length];
+      confetti.appendChild(s);
+    }
+    setTimeout(function () { confetti.innerHTML = ''; }, 2800);
+  }
+
+  function blow() {
+    if (!cake || blown) return;
+    blown = true;
+    cake.classList.add('done');
+    if (navigator.vibrate) { try { navigator.vibrate(16); } catch (e) {} }
+    burst();
+  }
+
+  if (cakeBtn) cakeBtn.addEventListener('click', blow);
+
+  /* days together + his voice: one section, each part appears when it is ready */
+  var gifts = document.getElementById('gifts');
+  var giftsTitle = document.getElementById('giftsTitle');
+  var giftsSep = document.getElementById('giftsSep');
+  var days = document.getElementById('days');
+  var daysNum = document.getElementById('daysNum');
+  var voice = document.getElementById('voice');
+  var note = document.getElementById('note');
+  var vbtn = document.getElementById('voiceBtn');
+  var wave = document.getElementById('voiceWave');
+
+  function openGifts() {
+    if (gifts) gifts.hidden = false;
+    if (giftsSep) giftsSep.hidden = !(days && !days.hidden && voice && !voice.hidden);
+  }
+
+  if (days && daysNum) {
+    var raw = (days.getAttribute('data-start') || '').trim();
+    var from = raw ? Date.parse(raw + 'T00:00:00') : NaN;
+    if (!isNaN(from)) {
+      var n = Math.floor((Date.now() - from) / 86400000) + 1;
+      if (n < 1) n = 1;
+      daysNum.textContent = String(n);
+      var dateEl = document.getElementById('daysDate');
+      if (dateEl) {
+        try {
+          dateEl.textContent = new Intl.DateTimeFormat('ar-MA', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(from));
+        } catch (e) {
+          dateEl.textContent = raw;
+        }
+      }
+      days.hidden = false;
+      if (giftsTitle) giftsTitle.hidden = false;
+    }
+  }
+
+  if (voice && note && vbtn) {
+    if (wave) {
+      for (var i = 0; i < 26; i++) {
+        var bar = document.createElement('i');
+        bar.style.setProperty('--h', (7 + ((i * 5) % 17)).toFixed(0) + 'px');
+        bar.style.setProperty('--dl', ((i % 9) * 0.07).toFixed(2) + 's');
+        wave.appendChild(bar);
+      }
+    }
+    note.addEventListener('loadedmetadata', function () { voice.hidden = false; openGifts(); });
+    note.addEventListener('error', function () { voice.hidden = true; openGifts(); });
+
+    var song = document.getElementById('song');
+    var resumeSong = false;
+
+    vbtn.addEventListener('click', function () {
+      if (note.paused) {
+        if (song && !song.paused) { resumeSong = true; song.pause(); }
+        var pr = note.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      } else {
+        note.pause();
+      }
+    });
+    note.addEventListener('play', function () {
+      voice.classList.add('is-playing');
+      vbtn.setAttribute('aria-pressed', 'true');
+    });
+    note.addEventListener('pause', function () {
+      voice.classList.remove('is-playing');
+      vbtn.setAttribute('aria-pressed', 'false');
+    });
+    note.addEventListener('ended', function () {
+      voice.classList.remove('is-playing');
+      vbtn.setAttribute('aria-pressed', 'false');
+      if (resumeSong && song && !song.muted) {
+        resumeSong = false;
+        var pr = song.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    });
+  }
+
+  openGifts();
+})();
