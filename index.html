@@ -10,7 +10,7 @@
 <link rel="preload" href="fonts/naskh-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/naskh-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/sans-regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=13">
+<link rel="stylesheet" href="assets/css/style.css?v=14">
 </head>
 <body class="locked">
 <svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
@@ -239,14 +239,14 @@
     <div class="chapter-top" aria-hidden="true"><i></i><svg viewBox="0 0 100 100"><use href="#rose"/></svg><i></i></div>
     <h2 class="chapter-title" id="giftsTitle" hidden>نهار اللي تلاقينا فيه وعدد الأيام اللي عشناها مع بعضياتنا</h2>
     <div class="chapter-card gifts-card">
-      <div class="days" id="days" data-start="" hidden>
+      <div class="days" id="days" data-start="2025-03-20" hidden>
         <p class="days-date" id="daysDate"></p>
         <p class="days-num"><span id="daysNum">0</span></p>
         <p class="days-unit">نهار</p>
       </div>
       <div class="gifts-sep" id="giftsSep" aria-hidden="true" hidden></div>
-      <div class="voice" id="voice" hidden>
-        <button class="voice-btn" id="voiceBtn" type="button" aria-pressed="false">
+      <div class="voice" id="voice">
+        <button class="voice-btn" id="voiceBtn" type="button" aria-pressed="false" disabled>
           <span class="voice-ic" aria-hidden="true">
             <svg class="ic-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>
             <svg class="ic-pause" viewBox="0 0 24 24"><path d="M8 5h3v14H8zm5 0h3v14h-3z" fill="currentColor"/></svg>
@@ -317,6 +317,6 @@
 </button>
 
 <audio id="song" src="song.m4a?v=6" preload="metadata" loop playsinline></audio>
-<script src="assets/js/app.js?v=13" defer></script>
+<script src="assets/js/app.js?v=14" defer></script>
 </body>
 </html>
