@@ -314,7 +314,11 @@ img{max-width:100%}
 /* ---------- cake ---------- */
 .cake{padding-top:6vh}
 .cake-card{padding:26px 18px 26px;overflow:hidden}
-.cake-stage{position:relative;display:flex;justify-content:center;padding:26px 0 6px}
+.chapter-card .cake-hint{margin:0 0 4px;font-family:var(--display);font-weight:400;color:var(--rose-500);
+  font-size:clamp(.98rem,4.2vw,1.08rem);line-height:1.8;text-align:center;
+  transition:opacity .45s ease,transform .45s ease}
+.cake.done .cake-hint{opacity:0;transform:translateY(-6px)}
+.cake-stage{position:relative;display:flex;justify-content:center;padding:14px 0 6px}
 .cake-btn{position:relative;display:block;width:222px;height:196px;padding:0;border:0;background:none;
   cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .candle{position:absolute;left:50%;bottom:92px;width:14px;height:52px;margin-left:-7px}
