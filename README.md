@@ -1,0 +1,3 @@
+# hb
+
+Static page.
