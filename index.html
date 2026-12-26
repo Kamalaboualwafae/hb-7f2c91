@@ -10,7 +10,7 @@
 <link rel="preload" href="fonts/naskh-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/naskh-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/sans-regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=17">
+<link rel="stylesheet" href="assets/css/style.css?v=18">
 </head>
 <body class="locked">
 <svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
@@ -83,7 +83,10 @@
       <div class="rule" aria-hidden="true"><i></i><svg viewBox="0 0 100 100"><use href="#bloom"/></svg><i></i></div>
       <div class="burst" id="burst" aria-hidden="true"></div>
     </div>
-    <div class="scroll-cue" aria-hidden="true"><span></span></div>
+    <div class="scroll-cue" id="scrollCue">
+      <span class="cue-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v12m0 0l-4.6-4.6M12 17l4.6-4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="cue-text">سكرولي لتحت</span>
+    </div>
   </header>
 
   <section class="gallery" aria-label="صور">
@@ -317,6 +320,6 @@
 </button>
 
 <audio id="song" src="song.m4a?v=6" preload="metadata" loop playsinline></audio>
-<script src="assets/js/app.js?v=17" defer></script>
+<script src="assets/js/app.js?v=18" defer></script>
 </body>
 </html>
